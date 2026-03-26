@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Environment / secrets
+backend/.env
+.env
+
+# OS artefacts
+.DS_Store
+Thumbs.db
+
+# Docker volumes / local data
+backend/data/documents/
+
+# Editor
+.vscode/
+.idea/
+
+# Eval output artefacts
+eval_results.json

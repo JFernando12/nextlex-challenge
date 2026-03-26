@@ -1,0 +1,41 @@
+version: "3.9"
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: nextlex_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nextlex
+      POSTGRES_PASSWORD: nextlex
+      POSTGRES_DB: nextlex_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextlex -d nextlex_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: .
+    container_name: nextlex_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql://nextlex:nextlex@db:5432/nextlex_db
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - ./data/documents:/app/data/documents
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
